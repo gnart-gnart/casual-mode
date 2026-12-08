@@ -1,0 +1,6 @@
+{
+  "condition": "minecraft:block/fast_cooking",
+  "on_false": 67,
+  "on_true": 34,
+  "type": "minecraft:conditional"
+}

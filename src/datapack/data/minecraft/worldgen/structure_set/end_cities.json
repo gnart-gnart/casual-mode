@@ -1,0 +1,17 @@
+{
+  "placement": {
+    "frequency": 0.9,
+    "frequency_reduction_method": "legacy_type_2",
+    "salt": 10387313,
+    "separation": 10,
+    "spacing": 11,
+    "spread_type": "triangular",
+    "type": "minecraft:random_spread"
+  },
+  "structures": [
+    {
+      "structure": "minecraft:end_city",
+      "weight": 1
+    }
+  ]
+}
