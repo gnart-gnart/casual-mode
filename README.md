@@ -13,7 +13,7 @@ The full technical specification is in [SPEC.md](SPEC.md).
 3. **More experience (2.5x).** Every XP orb is worth 2.5x on average.
 4. **More ore (3x).** Ore blocks drop three times their base amount. Fortune then works as in vanilla. Silk Touch still gives one block. Ore generation is unchanged.
 5. **More mob drops (2x).** Item drops from all mobs, bosses included, are doubled. Drop chances are unchanged.
-6. **Faster smelting (1.5x).** Furnaces, blast furnaces and smokers cook 1.5x faster, and fuel burns 1.5x faster, so one coal still smelts 8 items.
+6. **Faster smelting (1.5x).** Furnaces, blast furnaces and smokers cook 1.5x faster, and fuel burns 1.5x faster, so one coal still smelts 8 items. This works for all fuel, wherever it comes from.
 7. **More End Cities (about 3x).** Newly generated End terrain has about three times as many End Cities (and End Ships).
 
 ### Side effects of faster growth
@@ -25,10 +25,6 @@ The setting is stored in the world. If you remove the datapack and want vanilla 
 ```
 /gamerule random_tick_speed 3
 ```
-
-### Smelting notes
-
-The faster smelting is applied to fuel items while they are in your inventory. Fuel that stays in a chest (for example when a hopper feeds it to a furnace) burns at vanilla speed. Modified fuel doesn't stack with unmodified fuel of the same kind.
 
 ### What stays vanilla
 
@@ -89,7 +85,7 @@ casual-mode/
 ├── tools/
 │   ├── generate.py            Creates loot tables, fuel modifiers and the End City override from Mojang's 26.3 data
 │   └── build.py               Zips src/datapack into dist/
-├── tests/                     In-game test commands and the End City counting script
+├── tests/                     Helpers for running a local 26.3 test server (server.sh, rcon.py)
 ├── docs/
 │   ├── TEST_REPORT.md         Acceptance test results
 │   └── LIMITATIONS.md         Known limitations
@@ -110,19 +106,19 @@ Requires Python 3.10 or newer (standard library only).
 python3 tools/build.py
 ```
 
-The generated datapack files are committed, so you don't need Minecraft files to build. To regenerate them you need Mojang's 26.3 `server.jar` and Java:
+The generated datapack files are committed, so you don't need Minecraft files to build. To regenerate them you need Mojang's 26.3 `server.jar` and Java 21 or newer:
 
 ```
 python3 tools/generate.py --server-jar /path/to/server.jar
 ```
 
-The server jar is never committed to this repository.
+The server jar is never committed to this repository. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for what has been tested and [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for known limits.
 
 ## Compatibility
 
 - Minecraft Java Edition 26.3 (data pack format 121).
 - Vanilla datapack. No mods, plugins or resource pack needed.
-- The pack overrides vanilla ore loot tables, mob loot tables and the End City structure set. Other datapacks that change the same files will conflict with it.
+- The pack overrides vanilla ore loot tables, mob loot tables, the End City structure set and the furnace speed and fuel files. Other datapacks that change the same files will conflict with it.
 
 ## Design philosophy
 
