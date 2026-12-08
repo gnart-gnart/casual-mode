@@ -1,0 +1,23 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": {
+            "count": {
+              "max": 30,
+              "min": 0,
+              "type": "minecraft:uniform"
+            },
+            "type": "minecraft:set_count"
+          },
+          "name": "minecraft:snowball",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:entities/snow_golem",
+  "type": "minecraft:entity"
+}

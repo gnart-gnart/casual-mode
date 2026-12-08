@@ -1,0 +1,34 @@
+{
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "children": [
+            {
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "minecraft:ancient_debris",
+              "type": "minecraft:item"
+            },
+            {
+              "modifier": [
+                {
+                  "count": 3,
+                  "type": "minecraft:set_count"
+                }
+              ],
+              "name": "minecraft:ancient_debris",
+              "type": "minecraft:item"
+            }
+          ],
+          "type": "minecraft:alternatives"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:blocks/ancient_debris",
+  "type": "minecraft:block"
+}

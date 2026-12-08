@@ -1,0 +1,19 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": {
+            "count": 2,
+            "type": "minecraft:set_count"
+          },
+          "name": "minecraft:bamboo",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:entities/panda",
+  "type": "minecraft:entity"
+}

@@ -1,0 +1,67 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 4,
+                "min": 0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "count": {
+                "max": 2.0,
+                "min": 0.0,
+                "type": "minecraft:uniform"
+              },
+              "enchantment": "minecraft:looting",
+              "type": "minecraft:enchanted_count_increase"
+            }
+          ],
+          "name": "minecraft:rotten_flesh",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "terms": [
+          {
+            "type": "minecraft:killed_by_player"
+          },
+          {
+            "enchanted_chance": {
+              "base": 0.13,
+              "per_level_above_first": 0.02,
+              "type": "minecraft:linear"
+            },
+            "enchantment": "minecraft:looting",
+            "type": "minecraft:random_chance_with_enchanted_bonus",
+            "unenchanted_chance": 0.11
+          }
+        ],
+        "type": "minecraft:all_of"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": 2,
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:copper_ingot",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:entities/drowned",
+  "type": "minecraft:entity"
+}
