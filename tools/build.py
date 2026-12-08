@@ -4,7 +4,7 @@
 Usage:
     python3 tools/build.py
 
-Zips src/datapack/ into dist/CasualMode-<VERSION>-mc26.3.zip with pack.mcmeta at
+Zips src/datapack/ into dist/CasualMode-<VERSION>-mc26.4.zip with pack.mcmeta at
 the zip root. The zip is reproducible: file order, timestamps and permissions are
 fixed, so building twice gives byte-identical output.
 Python 3.10+, standard library only.
@@ -16,8 +16,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-VERSION = "1.0.0"
-MINECRAFT_VERSION = "26.3"
+VERSION = "1.1.0"
+MINECRAFT_VERSION = "26.4"
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "src" / "datapack"

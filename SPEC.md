@@ -1,16 +1,16 @@
 # Casual Mode — Technical Specification
 
-Document version: 3.0 (final, matches the 1.0.0 implementation)
+Document version: 4.0 (matches the 1.1.0 implementation)
 
 ## 1. Overview
 
-Casual Mode is a Minecraft Java Edition 26.3 datapack that makes survival friendlier for players who mostly build. It cuts down on gathering, gear upkeep and waiting, and leaves the rest of vanilla alone.
+Casual Mode is a Minecraft Java Edition 26.4 datapack that makes survival friendlier for players who mostly build. It cuts down on gathering, gear upkeep and waiting, and leaves the rest of vanilla alone.
 
-- Target: Minecraft Java Edition 26.3, data pack format 121.0.
+- Target: Minecraft Java Edition 26.4, data pack format 129.0.
 - Vanilla datapack only. No mods, plugins or resource pack.
 - Namespace for custom resources: `casual_mode` (matches the GitHub repository).
 - New worlds are the supported environment.
-- Version at first release: **1.0.0**.
+- Version at first release: **1.0.0** (Minecraft 26.3). Current version: **1.1.0** (Minecraft 26.4).
 
 Targets are approximate. Anything within roughly ±15% of a stated multiplier counts as meeting it.
 
@@ -84,7 +84,7 @@ Targets are approximate. Anything within roughly ±15% of a stated multiplier co
 
 ### 2.6 Smelting 1.5x
 
-In 26.3 the furnace speed and fuel burn times are data-driven (`context_float_provider/cooking/*` and `context_int_provider/cooking/*`). The pack overrides those files. No recipe, item or inventory is modified, so it works for fuel from any source (hoppers, chests, dispensers) and all three block types.
+In 26.3 and 26.4 the furnace speed and fuel burn times are data-driven (`context_float_provider/cooking/*` and `context_int_provider/cooking/*`). The pack overrides those files. No recipe, item or inventory is modified, so it works for fuel from any source (hoppers, chests, dispensers) and all three block types.
 
 - `normal_speed_multiplier` (furnace): 1.0 → **1.5**.
 - `fast_speed_multiplier` (smoker, blast furnace; vanilla 2.0): → **3.0**.
@@ -126,7 +126,7 @@ casual-mode/
 ├── SPEC.md
 ├── .gitignore                    # dist/, build/, *.jar, __pycache__/
 ├── src/datapack/                 # exactly what is zipped for release
-│   ├── pack.mcmeta               # min_format / max_format 121
+│   ├── pack.mcmeta               # min_format / max_format 129
 │   └── data/
 │       ├── minecraft/
 │       │   ├── tags/function/{load,tick}.json
@@ -143,10 +143,10 @@ casual-mode/
 │           ├── function/xp/                       # process + tier_* generated, fallback handwritten
 │           └── item_modifier/{make_unbreakable,faster_tool}.json   # faster_tool generated
 ├── tools/
-│   ├── generate.py               # builds the generated files from Mojang's 26.3 data
+│   ├── generate.py               # builds the generated files from Mojang's 26.4 data
 │   └── build.py                  # zips src/datapack into dist/
 ├── tests/
-│   ├── server.sh                 # starts a throw-away 26.3 test server
+│   ├── server.sh                 # starts a throw-away 26.4 test server
 │   └── rcon.py                   # sends commands to it
 ├── docs/
 │   ├── TEST_REPORT.md
@@ -157,19 +157,19 @@ casual-mode/
 
 - Generated files are committed, so building a release needs no Mojang files.
 - `python3 tools/generate.py --server-jar <server.jar>` runs Mojang's data generator into `build/vanilla/`, rewrites all generated files and writes `build/generation_audit.txt` (every change made). Output is deterministic. The generator stops with an error if vanilla data no longer has the expected shape.
-- `python3 tools/build.py` writes `dist/CasualMode-<version>-mc26.3.zip` with `pack.mcmeta` at the zip root. The zip is reproducible.
+- `python3 tools/build.py` writes `dist/CasualMode-<version>-mc26.4.zip` with `pack.mcmeta` at the zip root. The zip is reproducible.
 - Tools need Python 3.10+ and the standard library only. The server jar is never committed.
 
 ### Release
 
-- File name: `CasualMode-1.0.0-mc26.3.zip`.
-- Built into `dist/`. Intended to be attached to a GitHub Release tagged `v1.0.0` at `https://github.com/gnart-gnart/casual-mode/releases`.
+- File name: `CasualMode-1.1.0-mc26.4.zip`.
+- Built into `dist/`. Intended to be attached to a GitHub Release tagged `v1.1.0` at `https://github.com/gnart-gnart/casual-mode/releases`.
 
 ## 5. Acceptance Checks
 
 The checks are light by design. Amounts are averages and need only be roughly right.
 
-- [ ] The pack loads on a new 26.3 world with no errors in the log, and `/reload` works.
+- [ ] The pack loads on a new 26.4 world with no errors in the log, and `/reload` works.
 - [ ] Gear: a damageable item in the inventory becomes unbreakable after the next inventory change and keeps its enchantments and name.
 - [ ] Growth: `/gamerule random_tick_speed` reports 9, and crops visibly grow faster.
 - [ ] XP: orbs are worth about 2.5x vanilla.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start (or stop) a throw-away Minecraft 26.3 test server in build/server.
+# Start (or stop) a throw-away Minecraft 26.4 test server in build/server.
 #
 #   tests/server.sh start [seed] [--vanilla]   # --vanilla: run without the Casual Mode pack
 #   tests/server.sh sync                       # copy src/datapack into the world; then /reload

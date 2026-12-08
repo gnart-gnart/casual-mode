@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the data-derived files of the Casual Mode datapack.
 
-Reads the vanilla 26.3 data (produced by Mojang's data generator) and writes
+Reads the vanilla 26.4 data (produced by Mojang's data generator) and writes
 transformed copies into src/datapack/. Python 3.10+, standard library only.
 
 Usage:
@@ -55,7 +55,7 @@ UNLIMITED_SPEED = 1e30  # rule speeds above this (swords on bamboo etc.) are lef
 SILK_TOUCH_CONDITION = "minecraft:tool/can_silk_touch"
 
 # Smelting: furnaces run at 1.5x. Smokers and blast furnaces ("fast cooking")
-# are 2x vanilla furnaces in 26.3, so they run at 3.0x here.
+# are 2x vanilla furnaces in 26.4, so they run at 3.0x here.
 NORMAL_SPEED = 1.5
 FAST_SPEED = 3.0
 
@@ -151,7 +151,7 @@ def ensure_vanilla(server_jar: Path | None, vanilla_dir: Path, force: bool) -> P
         return vanilla_dir
     if server_jar is None:
         raise GenerationError(
-            "no vanilla data found; pass --server-jar <path> (Mojang 26.3 server.jar)"
+            "no vanilla data found; pass --server-jar <path> (Mojang 26.4 server.jar)"
         )
     if vanilla_dir.exists():
         shutil.rmtree(vanilla_dir)
@@ -565,7 +565,7 @@ def generate_xp() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--server-jar", type=Path, help="Mojang 26.3 server.jar (used if vanilla data is missing)")
+    parser.add_argument("--server-jar", type=Path, help="Mojang 26.4 server.jar (used if vanilla data is missing)")
     parser.add_argument("--vanilla-dir", type=Path, default=BUILD / "vanilla",
                         help="directory holding the data generator output (default: build/vanilla)")
     parser.add_argument("--regenerate", action="store_true", help="rerun the data generator even if output exists")

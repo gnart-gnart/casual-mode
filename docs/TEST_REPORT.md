@@ -1,12 +1,16 @@
-# Test Report — Casual Mode 1.0.0 (Minecraft 26.3)
+# Test Report — Casual Mode 1.1.0 (Minecraft 26.4)
 
-Tested on a local headless 26.3 server (`tests/server.sh`), driven over RCON. No game client was used, so everything that needs a real player is listed as **manual** below.
+Tested on a local headless 26.4 server (`tests/server.sh`), driven over RCON. No game client was used, so everything that needs a real player is listed as **manual** below.
 
 ## Checked on the server
 
 | Check | Result |
 |---|---|
-| Pack loads (format 121, `min_format`/`max_format`) with no errors in the log, including all generated loot tables, providers and the structure set | Pass |
+| Pack loads (format 129, `min_format`/`max_format`) with no errors in the log, including all generated loot tables, providers and the structure set | Pass |
+| Update 26.3 to 26.4: regenerating from the 26.4 server jar changed only one file (new `entities/frostbite.json`, doubled). Ore, furnace, fuel, End City and tool data were identical to 26.3 | Pass |
+| Tool speed: the `faster_tool` modifier turned a diamond pickaxe (Efficiency III) from speed 8.0 to 12.0, kept the enchantment and set the marker. The inventory pass predicate matches an unmarked shears and not a marked tool | Pass |
+| Ore on 26.4: diamond ore mined with a pickaxe dropped 3 diamonds. XP orbs of 17 and 1 became 43 and 2 or 4 | Pass |
+| Frostbite (new in 26.4) drops rotten flesh and ice balls at doubled counts | Pass |
 | `/datapack list` shows `file/casual_mode` enabled | Pass |
 | `gamerule random_tick_speed` is 9 after startup; `function casual_mode:load` can be re-run | Pass |
 | `casual_mode.tmp` scoreboard objective is created | Pass |

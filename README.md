@@ -36,20 +36,20 @@ Ore generation, hand mining speed, ordinary block drops (wood, stone, dirt, sand
 Release files are on the [GitHub Releases page](https://github.com/gnart-gnart/casual-mode/releases). Download the zip, for example:
 
 ```
-CasualMode-1.0.0-mc26.3.zip
+CasualMode-1.1.0-mc26.4.zip
 ```
 
 Do **not** unzip it. Minecraft reads the zip as it is.
 
 ## Install (Prism Launcher)
 
-Requires a Minecraft Java Edition **26.3** instance. Use a **new world**. The End City change only applies to newly generated chunks.
+Requires a Minecraft Java Edition **26.4** instance. Use a **new world**. The End City change only applies to newly generated chunks.
 
 ### Option A: add it while creating the world (recommended)
 
 1. Launch the instance and open **Singleplayer → Create New World**.
 2. Open the **More** tab and click **Data Packs**.
-3. Drag `CasualMode-1.0.0-mc26.3.zip` onto the Minecraft window, then confirm. Check that Casual Mode is in the *Selected* column.
+3. Drag `CasualMode-1.1.0-mc26.4.zip` onto the Minecraft window, then confirm. Check that Casual Mode is in the *Selected* column.
 4. Click **Done**, then **Create New World**.
 
 ### Option B: add it to an existing world in Prism
@@ -84,9 +84,9 @@ casual-mode/
 ├── SPEC.md                    Full technical specification
 ├── src/datapack/              The datapack source (this is what gets zipped)
 ├── tools/
-│   ├── generate.py            Creates loot tables, fuel modifiers and the End City override from Mojang's 26.3 data
+│   ├── generate.py            Creates loot tables, fuel modifiers and the End City override from Mojang's 26.4 data
 │   └── build.py               Zips src/datapack into dist/
-├── tests/                     Helpers for running a local 26.3 test server (server.sh, rcon.py)
+├── tests/                     Helpers for running a local 26.4 test server (server.sh, rcon.py)
 ├── docs/
 │   ├── TEST_REPORT.md         Acceptance test results
 │   └── LIMITATIONS.md         Known limitations
@@ -96,8 +96,8 @@ casual-mode/
 
 ### Where release files are
 
-- **Published releases:** attached to GitHub Releases, tagged like `v1.0.0`.
-- **Local builds:** `dist/CasualMode-<version>-mc26.3.zip` after you run the build.
+- **Published releases:** attached to GitHub Releases, tagged like `v1.1.0`.
+- **Local builds:** `dist/CasualMode-<version>-mc26.4.zip` after you run the build.
 
 ### Building from source
 
@@ -107,7 +107,7 @@ Requires Python 3.10 or newer (standard library only).
 python3 tools/build.py
 ```
 
-The generated datapack files are committed, so you don't need Minecraft files to build. To regenerate them you need Mojang's 26.3 `server.jar` and Java 21 or newer:
+The generated datapack files are committed, so you don't need Minecraft files to build. To regenerate them you need Mojang's 26.4 `server.jar` and Java 21 or newer:
 
 ```
 python3 tools/generate.py --server-jar /path/to/server.jar
@@ -117,7 +117,7 @@ The server jar is never committed to this repository. See [docs/TEST_REPORT.md](
 
 ## Compatibility
 
-- Minecraft Java Edition 26.3 (data pack format 121).
+- Minecraft Java Edition 26.4 (data pack format 129).
 - Vanilla datapack. No mods, plugins or resource pack needed.
 - The pack overrides vanilla ore loot tables, mob loot tables, the End City structure set and the furnace speed and fuel files. Other datapacks that change the same files will conflict with it.
 
