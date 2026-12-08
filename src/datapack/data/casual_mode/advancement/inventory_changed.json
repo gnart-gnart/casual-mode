@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "changed": {
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "changed"
+    ]
+  ],
+  "rewards": {
+    "function": "casual_mode:on_inventory_changed"
+  }
+}
