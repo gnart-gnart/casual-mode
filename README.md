@@ -15,6 +15,7 @@ The full technical specification is in [SPEC.md](SPEC.md).
 5. **More mob drops (2x).** Item drops from all mobs, bosses included, are doubled. Drop chances are unchanged.
 6. **Faster smelting (1.5x).** Furnaces, blast furnaces and smokers cook 1.5x faster, and fuel burns 1.5x faster, so one coal still smelts 8 items. This works for all fuel, wherever it comes from.
 7. **More End Cities (about 3x).** Newly generated End terrain has about three times as many End Cities (and End Ships).
+8. **Faster tools (1.5x).** Pickaxes, axes, shovels, hoes, swords and shears break blocks 1.5x faster. This is the tool's base speed, so Efficiency, Haste and other effects apply on top of it. The change is applied when the tool is in your inventory.
 
 ### Side effects of faster growth
 
@@ -28,7 +29,7 @@ The setting is stored in the world. If you remove the datapack and want vanilla 
 
 ### What stays vanilla
 
-Ore generation, ordinary block drops (wood, stone, dirt, sand and so on), recipes, difficulty, combat, hostile mob spawning, villagers, biomes, terrain, all structures other than End Cities, minecarts, fishing and other non-mob loot, and shearing.
+Ore generation, hand mining speed, ordinary block drops (wood, stone, dirt, sand and so on), recipes, difficulty, combat, hostile mob spawning, villagers, biomes, terrain, all structures other than End Cities, minecarts, fishing and other non-mob loot, and shearing.
 
 ## Download
 

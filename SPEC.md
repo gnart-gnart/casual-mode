@@ -26,6 +26,7 @@ Targets are approximate. Anything within roughly ±15% of a stated multiplier co
 | Furnace, smoker, blast furnace speed | 1.5x | Override cooking speed providers |
 | Fuel burn time | ÷1.5 | Override fuel burn time providers |
 | End City frequency | about 3x | Override the `end_cities` structure set |
+| Tool mining speed | 1.5x base | `inventory_changed` advancement + `filtered` item modifier rewriting `minecraft:tool` |
 | Everything else | Vanilla | |
 
 ### 2.1 Unbreakable equipment
@@ -99,6 +100,16 @@ In 26.3 the furnace speed and fuel burn times are data-driven (`context_float_pr
 - End Ships follow from End City generation. Biome rules, layouts and loot are unchanged.
 - Only affects End chunks generated after the pack is enabled.
 
+### 2.8 Tool speed 1.5x
+
+- `casual_mode:on_inventory_changed` also runs `casual_mode:equipment/tool_speed_pass` (same slots as 2.1):
+  `execute if items entity @s <slot> *[minecraft:tool,!minecraft:custom_data={casual_mode_fast_tool:1b}] run item modify entity @s <slot> casual_mode:faster_tool`
+- `casual_mode:faster_tool` is a generated `minecraft:sequence` of `minecraft:filtered` entries, one per vanilla item whose `minecraft:tool` component has rule speeds (wooden to netherite pickaxes, axes, shovels, hoes and swords, plus shears). Each entry sets `minecraft:tool` to the vanilla component with every rule `speed` multiplied by 1.5, and merges `casual_mode_fast_tool:1b` into `minecraft:custom_data` so the item is changed once.
+- Rules with no `speed` (the "incorrect for tool" rules), `damage_per_block`, and unlimited speeds (swords on `#sword_instantly_mines`) are unchanged. The mace and trident have no speed rules and are not changed.
+- This is the base tool speed. In vanilla, Efficiency adds `mining_efficiency` after the tool speed, and Haste, Mining Fatigue and other attribute effects apply after that, so they all work on top of the faster base. Efficiency's own bonus is not multiplied.
+- Hand mining and tools without speed rules are unchanged. Like 2.1, items in containers change when a player picks them up, and the cursor slot is not covered. Tools from other datapacks or mods are not changed.
+- The generator reads the item component reports from Mojang's data generator (`build/vanilla/reports/minecraft/components/item/`).
+
 ## 3. Non-Goals
 
 - No ore generation, biome, terrain, cave or other structure changes.
@@ -128,8 +139,9 @@ casual-mode/
 │           ├── advancement/inventory_changed.json
 │           ├── function/{load,tick,on_inventory_changed}.mcfunction
 │           ├── function/equipment/unbreakable_pass.mcfunction   # generated
+│           ├── function/equipment/tool_speed_pass.mcfunction    # generated
 │           ├── function/xp/                       # process + tier_* generated, fallback handwritten
-│           └── item_modifier/make_unbreakable.json
+│           └── item_modifier/{make_unbreakable,faster_tool}.json   # faster_tool generated
 ├── tools/
 │   ├── generate.py               # builds the generated files from Mojang's 26.3 data
 │   └── build.py                  # zips src/datapack into dist/
@@ -164,6 +176,7 @@ The checks are light by design. Amounts are averages and need only be roughly ri
 - [ ] Ores: an ore drops about 3x its usual base amount. Silk Touch drops one block.
 - [ ] Mobs: common mob drops are about doubled.
 - [ ] Smelting: furnace, smoker and blast furnace are noticeably faster, and one coal still smelts 8 items.
+- [ ] Tools: a tool in the inventory mines about 1.5x faster than vanilla, and Efficiency still adds on top.
 - [ ] End Cities: noticeably more common in newly generated End terrain.
 - [ ] Nothing else visibly changes (ordinary block drops, recipes, mob spawning).
 

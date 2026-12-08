@@ -1,0 +1,1207 @@
+{
+  "functions": [
+    {
+      "item_filter": {
+        "items": "minecraft:copper_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_copper_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 7.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:copper_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_copper_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 7.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:copper_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_copper_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 7.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:copper_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_copper_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 7.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:copper_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:diamond_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_diamond_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 12.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:diamond_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_diamond_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 12.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:diamond_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_diamond_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 12.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:diamond_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_diamond_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 12.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:diamond_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:golden_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_gold_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 18.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:golden_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_gold_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 18.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:golden_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_gold_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 18.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:golden_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_gold_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 18.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:golden_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:iron_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_iron_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 9.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:iron_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_iron_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 9.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:iron_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_iron_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 9.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:iron_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_iron_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 9.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:iron_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:netherite_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_netherite_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 13.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:netherite_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_netherite_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 13.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:netherite_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_netherite_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 13.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:netherite_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_netherite_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 13.5
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:netherite_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:shears"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:shears_extreme_breaking_speed",
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:shears_major_breaking_speed",
+                  "speed": 7.5
+                },
+                {
+                  "blocks": "#minecraft:shears_minor_breaking_speed",
+                  "speed": 3.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:stone_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_stone_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 6.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:stone_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_stone_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 6.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:stone_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_stone_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 6.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:stone_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_stone_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 6.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:stone_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:wooden_axe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_wooden_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/axe",
+                  "correct_for_drops": true,
+                  "speed": 3.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:wooden_hoe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_wooden_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/hoe",
+                  "correct_for_drops": true,
+                  "speed": 3.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:wooden_pickaxe"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_wooden_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/pickaxe",
+                  "correct_for_drops": true,
+                  "speed": 3.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:wooden_shovel"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "rules": [
+                {
+                  "blocks": "#minecraft:incorrect_for_wooden_tool",
+                  "correct_for_drops": false
+                },
+                {
+                  "blocks": "#minecraft:mineable/shovel",
+                  "correct_for_drops": true,
+                  "speed": 3.0
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    },
+    {
+      "item_filter": {
+        "items": "minecraft:wooden_sword"
+      },
+      "on_pass": [
+        {
+          "components": {
+            "minecraft:tool": {
+              "can_destroy_blocks_in_creative": false,
+              "damage_per_block": 2,
+              "rules": [
+                {
+                  "blocks": "minecraft:cobweb",
+                  "correct_for_drops": true,
+                  "speed": 22.5
+                },
+                {
+                  "blocks": "#minecraft:sword_instantly_mines",
+                  "speed": 3.4028235e+38
+                },
+                {
+                  "blocks": "#minecraft:sword_efficient",
+                  "speed": 2.25
+                }
+              ]
+            }
+          },
+          "type": "minecraft:set_components"
+        },
+        {
+          "tag": {
+            "casual_mode_fast_tool": true
+          },
+          "type": "minecraft:set_custom_data"
+        }
+      ],
+      "type": "minecraft:filtered"
+    }
+  ],
+  "type": "minecraft:sequence"
+}

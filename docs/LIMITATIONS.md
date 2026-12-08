@@ -8,6 +8,7 @@
 - **Unbreakable gear is applied through the inventory.** Items in chests, ender chests, item frames and mob hands change when a player picks them up. The slot the cursor holds is not covered, and an item can lose durability if it is used in the same tick it is picked up (not expected in practice).
 - **XP outcome table.** The three smallest orb sizes use a 3/4 : 1/4 split instead of an equal split. The average is exactly 2.5x. This keeps processed orbs from merging with unprocessed ones.
 - **Mob drops** are doubled only for `entities/` loot tables. `gameplay/` loot, shearing loot and the equipment mobs wear are unchanged. The Wither's loot table is empty in vanilla, so its nether star (added by game code) is not doubled.
+- **Tool speed is applied through the inventory.** Like unbreakable gear, a tool changes when it is in a player's inventory, so containers, the cursor slot and tools from other datapacks or mods are not covered. Efficiency adds its vanilla bonus on top of the faster base and is not multiplied. Hand mining is unchanged.
 - **Music discs.** The creeper and ghast music disc drops are doubled with every other `entities/` drop, because the rules treat all item entries the same.
 
 ## Other
