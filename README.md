@@ -1,213 +1,131 @@
+# Casual Mode
 
-# Builder-First Survival
-
-A small Minecraft Java Edition datapack designed to make survival more enjoyable for players who love building, exploring, and creating.
-
-## What is this?
-
-Builder-First Survival makes the tedious parts of Minecraft less tedious.
-
-You shouldn't have to spend hours collecting basic resources, constantly replace your favorite tools, or wait forever for crops to grow.
-
-The goal is simple:
+A small Minecraft Java Edition datapack that makes survival friendlier for players who mostly want to build.
 
 **Spend less time grinding. Spend more time playing.**
 
-This datapack keeps the vanilla Minecraft survival experience while making a handful of carefully selected improvements.
+The full technical specification is in [SPEC.md](SPEC.md).
 
 ## Features
 
-### 1. Unbreakable equipment
+1. **Unbreakable equipment.** Every damageable item (tools, weapons, armor, shields, elytra, bows, fishing rods, shears and so on) becomes unbreakable once it is in your inventory. Enchantments, names and other properties are kept.
+2. **Faster plant growth (3x).** The random tick speed is set to 9 instead of the vanilla 3. See the side effects below.
+3. **More experience (2.5x).** Every XP orb is worth 2.5x on average.
+4. **More ore (3x).** Ore blocks drop three times their base amount. Fortune then works as in vanilla. Silk Touch still gives one block. Ore generation is unchanged.
+5. **More mob drops (2x).** Item drops from all mobs, bosses included, are doubled. Drop chances are unchanged.
+6. **Faster smelting (1.5x).** Furnaces, blast furnaces and smokers cook 1.5x faster, and fuel burns 1.5x faster, so one coal still smelts 8 items.
+7. **More End Cities (about 3x).** Newly generated End terrain has about three times as many End Cities (and End Ships).
 
-All damageable items are unbreakable.
+### Side effects of faster growth
 
-This includes:
+Setting the random tick speed to 9 speeds up everything that uses random ticks, not just crops. This includes leaf decay, ice and snow melting, copper oxidation, grass spread and farmland drying. Everything runs about 3x faster.
 
-- Pickaxes, axes, shovels, and hoes
-- Swords and other weapons
-- Armor and shields
-- Elytra
-- Bows and crossbows
-- Fishing rods
-- Shears
-- Flint and steel
-- Other damageable utility items
+The setting is stored in the world. If you remove the datapack and want vanilla back, run:
 
-Your equipment will no longer break during normal gameplay.
+```
+/gamerule random_tick_speed 3
+```
 
-Existing item enchantments and other properties are preserved.
+### Smelting notes
 
-### 2. Faster plant growth
+The faster smelting is applied to fuel items while they are in your inventory. Fuel that stays in a chest (for example when a hopper feeds it to a furnace) burns at vanilla speed. Modified fuel doesn't stack with unmodified fuel of the same kind.
 
-All applicable growable crops and plants grow approximately **3x faster**.
+### What stays vanilla
 
-This includes:
+Ore generation, ordinary block drops (wood, stone, dirt, sand and so on), recipes, difficulty, combat, hostile mob spawning, villagers, biomes, terrain, all structures other than End Cities, minecarts, fishing and other non-mob loot, and shearing.
 
-- Wheat, carrots, potatoes, and beetroot
-- Melons and pumpkins
-- Nether wart
-- Sugar cane and cactus
-- Bamboo and kelp
-- Saplings
-- Cocoa beans
-- Other applicable vanilla plants
+## Download
 
-Growth conditions are preserved.
+Release files are on the [GitHub Releases page](https://github.com/gnart-gnart/casual-mode/releases). Download the zip, for example:
 
-Importantly, this is achieved through targeted growth acceleration.
+```
+CasualMode-1.0.0-mc26.3.zip
+```
 
-**Global random tick speed is never changed.**
+Do **not** unzip it. Minecraft reads the zip as it is.
 
-Fire spread, leaf decay, and other unrelated game mechanics retain their vanilla behavior.
+## Install (Prism Launcher)
 
-### 3. More experience
+Requires a Minecraft Java Edition **26.3** instance. Use a **new world**. The End City change only applies to newly generated chunks.
 
-All vanilla experience orb sources receive a **2.5x multiplier**.
+### Option A: add it while creating the world (recommended)
 
-This means faster progression from:
+1. Launch the instance and open **Singleplayer → Create New World**.
+2. Open the **More** tab and click **Data Packs**.
+3. Drag `CasualMode-1.0.0-mc26.3.zip` onto the Minecraft window, then confirm. Check that Casual Mode is in the *Selected* column.
+4. Click **Done**, then **Create New World**.
 
-- Mining
-- Fighting mobs
-- Smelting
-- Fishing
-- Breeding animals
-- Trading
-- Other experience-producing activities
+### Option B: add it to an existing world in Prism
 
-Fractional XP is handled probabilistically, so the long-term average remains 2.5x.
+1. In Prism, select the instance and click **Edit**.
+2. Open the **Worlds** tab and select the world.
+3. Click **Datapacks**, then add the zip.
+4. Launch the world. Run `/reload` if it was already open, then check with `/datapack list` that the pack is enabled.
 
-### 4. More resources from mining
+If the **Datapacks** button isn't in your Prism version, use Option C.
 
-All vanilla ore blocks yield **2.5x their normal drops on average**.
+### Option C: copy the file by hand
 
-This includes:
+1. In Prism, select the instance and click **Folder** (or right-click → **Folder**) to open the instance folder.
+2. Go to `minecraft/saves/<your world>/datapacks/`. In some older instances the folder is `.minecraft/` instead of `minecraft/`.
+3. Copy the zip into `datapacks/`.
+4. Launch the world and run `/reload` (or restart it). Confirm with `/datapack list`.
 
-**Overworld**
-- Coal
-- Copper
-- Iron
-- Gold
-- Redstone
-- Lapis Lazuli
-- Diamonds
-- Emeralds
+### Existing worlds and the End
 
-**Nether**
-- Nether Quartz
-- Nether Gold
-- Ancient Debris
+Adding the pack to an existing world works for everything except terrain that is already generated. End Cities only appear in End chunks generated **after** the pack is enabled. If you haven't visited the End yet, you're fine.
 
-Both regular and deepslate ore variants are included where applicable.
+## Install (vanilla launcher or server)
 
-#### Fortune
+Put the zip in `<world>/datapacks/` (for a server, the world folder named in `server.properties`), then start the world or run `/reload`.
 
-Fortune naturally benefits from the increased base ore drops.
+## Project structure
 
-There is no separate Fortune enchantment buff.
+```
+casual-mode/
+├── README.md                  This file
+├── SPEC.md                    Full technical specification
+├── src/datapack/              The datapack source (this is what gets zipped)
+├── tools/
+│   ├── generate.py            Creates loot tables, fuel modifiers and the End City override from Mojang's 26.3 data
+│   └── build.py               Zips src/datapack into dist/
+├── tests/                     In-game test commands and the End City counting script
+├── docs/
+│   ├── TEST_REPORT.md         Acceptance test results
+│   └── LIMITATIONS.md         Known limitations
+├── build/                     Scratch output (not committed)
+└── dist/                      Built release zips (not committed)
+```
 
-Silk Touch continues to work normally.
+### Where release files are
 
-**Note:** Ore generation itself is unchanged. Ores are more rewarding to mine, not more common to find.
+- **Published releases:** attached to GitHub Releases, tagged like `v1.0.0`.
+- **Local builds:** `dist/CasualMode-<version>-mc26.3.zip` after you run the build.
 
-### 5. More mob drops
+### Building from source
 
-All vanilla mob item drops are multiplied by **2x**.
+Requires Python 3.10 or newer (standard library only).
 
-This applies to hostile, passive, neutral, and boss mobs.
+```
+python3 tools/build.py
+```
 
-Examples include:
+The generated datapack files are committed, so you don't need Minecraft files to build. To regenerate them you need Mojang's 26.3 `server.jar` and Java:
 
-- Bones
-- String
-- Gunpowder
-- Rotten flesh
-- Ender pearls
-- Leather
-- Meat
-- Feathers
-- Wool
-- Rare mob drops
+```
+python3 tools/generate.py --server-jar /path/to/server.jar
+```
 
-Original drop probabilities are preserved.
-
-Experience from mobs is independently multiplied by 2.5x.
-
-### 6. Faster smelting
-
-Furnaces, Blast Furnaces, and Smokers process items **1.5x faster**.
-
-Fuel burns 1.5x faster as well.
-
-This means you get the same number of smelted items per piece of fuel, just in less time.
-
-For example:
-
-- One coal still smelts 8 items.
-- Those 8 items finish processing 1.5x faster.
-
-Fuel efficiency is not increased.
-
-### 7. More End Cities
-
-End Cities become approximately **3x more common**.
-
-This makes exploring the End more rewarding and makes it easier to discover additional cities and their associated End Ships.
-
-All other structures retain their vanilla generation frequency.
-
-## What stays vanilla?
-
-This datapack deliberately avoids changing most of Minecraft.
-
-The following remain unchanged:
-
-- Ore generation frequency and distribution
-- Ordinary building-block drops
-- Wood, dirt, stone, sand, gravel, and clay drops
-- Crafting recipes
-- Combat balance
-- Difficulty
-- Hostile mob spawning
-- Villager behavior
-- Biomes and terrain generation
-- All structures other than End Cities
-- Minecart mechanics
-
-The experimental minecart improvements can be enabled separately through Minecraft's built-in experimental settings.
-
-There are no additional custom items, recipes, currencies, or progression systems.
-
-## Installation
-
-1. Download or obtain the datapack folder.
-2. Open your Minecraft world's save folder.
-3. Locate the `datapacks` directory.
-4. Place the datapack folder inside it.
-5. Load the world.
-6. Run `/reload` if necessary.
-7. Verify that the datapack is enabled using `/datapack list`.
-
-For the intended world-generation changes, create a new world.
-
-The End City frequency adjustment and other world-generation-related changes will not retroactively modify already-generated chunks.
+The server jar is never committed to this repository.
 
 ## Compatibility
 
-- Minecraft Java Edition 26.3
-- Vanilla datapack
-- No mods or plugins required
-- No resource pack required
+- Minecraft Java Edition 26.3 (data pack format 121).
+- Vanilla datapack. No mods, plugins or resource pack needed.
+- The pack overrides vanilla ore loot tables, mob loot tables and the End City structure set. Other datapacks that change the same files will conflict with it.
 
-The datapack is intended for new worlds and newly generated chunks.
+## Design philosophy
 
-## Design Philosophy
-
-Builder-First Survival isn't intended to make Minecraft creative mode.
-
-It's intended to make survival mode more enjoyable for people who love building.
-
-Tools shouldn't break constantly. Crops shouldn't take forever. Gathering resources shouldn't consume most of your playtime.
-
-The interesting parts of Minecraft should remain interesting.
+This isn't Creative mode. It makes survival more enjoyable for people who love building, and the interesting parts of Minecraft stay interesting.
 
 **Build more. Grind less. Enjoy survival.**

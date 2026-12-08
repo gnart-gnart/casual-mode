@@ -1,645 +1,492 @@
+# Casual Mode — Technical Specification
 
-# Builder-First Survival — Technical Specification
+Version of this document: 2.0 (all design decisions resolved; ready to build)
 
 ## 1. Project Overview
 
-Develop a Minecraft Java Edition 26.3 datapack that makes survival more enjoyable for a player whose primary activity is building.
+A Minecraft Java Edition 26.3 datapack that makes survival more enjoyable for a player whose primary activity is building. It reduces repetitive resource gathering, equipment maintenance, waiting and progression grinding while keeping the core vanilla survival experience.
 
-The datapack should reduce repetitive resource gathering, equipment maintenance, waiting, and progression grinding while preserving the core vanilla survival experience.
+This is not a gameplay overhaul. Implement only the features in this document.
 
-The objective is not to create a comprehensive gameplay overhaul. Implement only the features explicitly specified in this document.
+### Design philosophy
 
-### Design Philosophy
+- Building is the primary focus.
+- Resource acquisition is substantially less tedious.
+- Equipment maintenance effectively disappears.
+- Farming and smelting require less waiting.
+- Exploration is somewhat more rewarding.
+- Everything else stays vanilla.
 
-- Building should be the primary focus.
-- Resource acquisition should be substantially less tedious.
-- Equipment maintenance should effectively disappear.
-- Farming and smelting should require less waiting.
-- Exploration should be somewhat more rewarding.
-- Vanilla gameplay mechanics should otherwise remain intact.
+### Target environment
 
-### Target Environment
+- Minecraft Java Edition 26.3 (released 2026-09-15).
+- Data pack format **121.0** (26.3).
+- Vanilla datapack only. No mods, plugins, resource pack or external dependencies at runtime.
+- New worlds are the supported environment. Existing worlds are not supported retroactively.
+- Namespace for all custom resources: `casual_mode` (matches the GitHub repository name).
+- Project name: **Casual Mode**. Version at first release: **1.0.0**.
 
-- Minecraft Java Edition 26.3.
-- Vanilla datapack.
-- No mods, plugins, or external server dependencies.
-- No resource pack required.
-- New worlds and newly generated chunks are sufficient.
-- Existing-world retroactive compatibility is not required.
+### Scope-control rule
 
-The implementation agent must verify the exact datapack format, registry names, component syntax, and available data-driven features for the target Minecraft version.
-
-Do not assume that older Minecraft datapack examples remain valid.
+If anything in this document turns out to be impossible in 26.3 (see section 7, Verification items), stop and report the specific blocker to the project owner. Do not silently substitute a different mechanic.
 
 ---
 
-## 2. Feature Requirements
+## 2. Resolved decisions
 
-### 2.1 Infinite Equipment Durability
+These were open questions and are now final.
 
-**Requirement: Every damageable item must be unbreakable.**
-
-This applies universally to vanilla damageable items, including:
-
-- Pickaxes
-- Axes
-- Shovels
-- Hoes
-- Swords
-- Bows
-- Crossbows
-- Tridents
-- Fishing rods
-- Shears
-- Shields
-- Armor
-- Elytra
-- Flint and steel
-- Carrot on a stick
-- Warped fungus on a stick
-- Any other damageable vanilla item
-
-The list is illustrative, not exhaustive.
-
-#### Implementation requirements
-
-1. Apply the appropriate unbreakable item component to all damageable items.
-2. Cover existing player-held items as well as newly obtained items.
-3. Cover items obtained through crafting, loot, trading, mob drops, fishing, and other normal acquisition methods.
-4. Preserve all existing item properties, including:
-   - Enchantments
-   - Custom names
-   - Lore
-   - Attributes
-   - Existing components
-   - Other item metadata
-5. Do not reset or otherwise modify unrelated item properties.
-6. Ensure equipment does not lose durability during normal gameplay.
-
-Items inside unopened containers do not need to be proactively modified. They must become unbreakable when acquired by a player.
-
-The implementation must not repeatedly overwrite or duplicate item components.
+| # | Decision |
+|---|---|
+| D1 | Plant growth 3x is achieved by setting the global random tick speed to **9** (vanilla default is 3). All random-tick mechanics speed up 3x. This is accepted. |
+| D2 | Smelting speed and fuel are implemented with the `minecraft:cooking_fuel` item component applied to fuel stacks in player inventories (burn time ÷1.5, speed multiplier 1.5). Recipes are **not** modified. |
+| D3 | Ore drops are **3x** (not 2.5x). The multiplier is applied to the **base** drop count, before Fortune. Ores whose Fortune bonus is additive behave differently, and that is accepted. |
+| D4 | Mob drops are 2x, including boss mobs, for loot tables under `entities/` only. `gameplay/` loot, shearing loot and equipment drops are out of scope. |
+| D5 | XP stays **2.5x**. It is independent of the ore multiplier. |
+| D6 | End Cities: spacing 11, separation 10, frequency 0.9, reduction method `legacy_type_2`. |
+| D7 | Orb processing uses fixed outcome tables (section 3.3) so processed orbs can never merge with unprocessed orbs. |
 
 ---
 
-### 2.2 Targeted Plant Growth: 3x
+## 3. Feature Requirements
 
-**Requirement: All applicable growable crops and plants must grow approximately 3x faster.**
+### 3.1 Infinite equipment durability
 
-This includes, but is not limited to:
+**Requirement:** every damageable item a player holds is unbreakable.
 
-- Wheat
-- Carrots
-- Potatoes
-- Beetroot
-- Melon stems
-- Pumpkin stems
-- Nether wart
-- Cocoa beans
-- Sweet berry bushes
-- Torchflower crops
-- Pitcher plants
-- Saplings
-- Bamboo
-- Sugar cane
-- Cactus
-- Kelp
-- Chorus plants
-- Cave vines
-- Twisting vines
-- Weeping vines
-- Other vanilla plants with natural growth or progression mechanics.
+**Mechanism (final):**
 
-The implementation agent must audit the target version for additional applicable plants.
+1. Advancement `casual_mode:inventory_changed` uses trigger `minecraft:inventory_changed` with no conditions. Its reward runs function `casual_mode:on_inventory_changed`.
+2. `on_inventory_changed` first revokes the advancement from `@s` (so it can fire again), then runs the unbreakable pass (this section) and the fuel pass (section 3.6).
+3. Unbreakable pass: for each slot in the list below, run
+   `execute if items entity @s <slot> *[minecraft:max_damage,!minecraft:unbreakable] run item modify entity @s <slot> casual_mode:make_unbreakable`
+   Slots: `hotbar.0`–`hotbar.8`, `container.0`–`container.26`, `armor.head`, `armor.chest`, `armor.legs`, `armor.feet`, `weapon.offhand`. The function file is generated by `tools/generate.py`, one line per slot.
+4. Item modifier `casual_mode:make_unbreakable` is a single `minecraft:set_components` function that sets `"minecraft:unbreakable": {}`. It has no other functions.
 
-#### Critical constraint: NO GLOBAL RANDOM TICK SPEED CHANGES
+**Properties:**
 
-The datapack must NEVER modify the global `randomTickSpeed` gamerule.
+- Matching on the `max_damage` component covers every damageable item, including ones added in 26.x, with no hand-kept item list.
+- The guard `!minecraft:unbreakable` means an item is modified exactly once.
+- `set_components` changes only the named component. Enchantments, names, lore, attributes and all other components are untouched.
+- Runs only on inventory change, never per tick.
 
-This is a hard requirement.
-
-Do not use global random tick speed as a shortcut, fallback, or temporary implementation.
-
-The following unrelated mechanics must retain vanilla behavior:
-
-- Fire spread
-- Leaf decay
-- Ice melting
-- Snow melting
-- Copper oxidation
-- Other unrelated random-tick mechanics
-
-#### Implementation requirements
-
-Implement targeted growth acceleration.
-
-The expected natural growth rate of applicable plants should be approximately 3x vanilla.
-
-Growth acceleration must respect vanilla environmental and biological requirements wherever applicable, including:
-
-- Light requirements
-- Hydration
-- Valid substrates
-- Biome restrictions
-- Growth conditions
-- Maximum growth stages
-- Plant-specific behavior
-
-Do not force plants to grow in conditions where vanilla would prevent growth.
-
-Do not bypass maximum growth stages or create duplicate crops.
-
-Plants that spread or propagate rather than progress through growth stages should retain their normal mechanics, with appropriate acceleration where practical.
-
-#### Technical investigation
-
-The implementation agent must investigate an efficient approach compatible with vanilla datapack limitations.
-
-Potential approaches include targeted scheduled functions and bounded processing of eligible blocks.
-
-Avoid scanning excessively large areas or performing expensive block checks across the entire world every tick.
-
-If a reliable targeted implementation cannot be achieved with reasonable performance, document the limitation and request approval before changing the design.
-
-Do not substitute a global random tick speed modification.
+**Out of scope:** items in chests, ender chests, item frames, armor stands, mob hands and the cursor slot. They become unbreakable when they enter a player's inventory.
 
 ---
 
-### 2.3 Experience Multiplier: 2.5x
+### 3.2 Plant growth 3x
 
-**Requirement: All experience orb values must be multiplied by 2.5.**
+**Requirement:** all random-tick growth runs 3x faster.
 
-Use a centralized XP multiplier.
+**Mechanism (final):** function `casual_mode:load` runs `gamerule random_tick_speed 9`. It runs on every world load and every `/reload` via the `#minecraft:load` function tag. If the 26.3 gamerule name differs, use the name 26.3 reports in command suggestions (see section 7, V2).
 
-This should affect experience obtained from all normal vanilla sources that produce experience orbs, including:
+**Properties:**
 
-- Mining
-- Killing mobs
-- Smelting
-- Fishing
-- Breeding animals
-- Trading
-- Other vanilla XP-producing activities
+- No per-tick function, entity or block scanning is used for growth.
+- Vanilla light, hydration, substrate, biome and maximum-stage rules are preserved, because vanilla code still performs every growth check.
+- Every vanilla plant that grows by random tick is covered automatically, including future ones.
 
-#### Implementation requirements
+**Accepted side effects.** Every random-tick mechanic runs 3x faster, not just plants: leaf decay, ice and snow melting, copper oxidation, grass and mycelium spread, fire spread via random ticks, farmland drying, and similar. This is accepted by the project owner.
 
-1. Detect newly spawned experience orbs.
-2. Multiply their XP values by 2.5.
-3. Ensure each orb is processed exactly once.
-4. Preserve normal orb collection and merging behavior.
-5. Avoid repeatedly multiplying already-processed orbs.
-6. Handle fractional results correctly.
+**Not accelerated:** growth that doesn't use random ticks, such as bone meal and animal aging.
 
-Because experience orb values are integers, use probabilistic rounding or an equivalent method.
-
-For example:
-
-- An orb worth 1 XP should yield 2 or 3 XP with equal probability.
-- An orb worth 2 XP should yield 5 XP.
-- An orb worth 3 XP should yield 7 or 8 XP with equal probability.
-
-The long-term average must equal 2.5 times vanilla XP.
-
-This multiplier must be independent of mob item drops.
-
-Direct administrative XP commands do not need to be modified.
+**Persistence:** the gamerule is saved in the world. Removing the datapack does not reset it. The README documents `/gamerule random_tick_speed 3` to restore vanilla.
 
 ---
 
-### 2.4 Ore Drop Multiplier: 2.5x
+### 3.3 Experience multiplier 2.5x
 
-**Requirement: All vanilla ore blocks must yield 2.5x their normal item drops.**
+**Requirement:** average XP from every experience orb is 2.5x vanilla.
 
-This applies to all ore types, including:
+**Mechanism (final):** function `casual_mode:tick` (listed in `#minecraft:tick`) runs
 
-#### Overworld
-- Coal Ore
-- Copper Ore
-- Iron Ore
-- Gold Ore
-- Redstone Ore
-- Lapis Lazuli Ore
-- Diamond Ore
-- Emerald Ore
+`execute as @e[type=minecraft:experience_orb,tag=!casual_mode.xp_done] run function casual_mode:xp/process`
 
-Include both regular and deepslate variants.
+`xp/process` reads the orb's `Value`, replaces it according to the table below, and adds tag `casual_mode.xp_done`. Because the tag is added in the same call, each orb is processed exactly once.
 
-#### Nether
-- Nether Quartz Ore
-- Nether Gold Ore
-- Ancient Debris
+Vanilla orbs only ever have these values: 1, 3, 7, 17, 37, 73, 149, 307, 617, 1237, 2477 (the vanilla "tier" values; confirm in V5). Processed values below are chosen so that **no processed orb value equals a tier value**. Vanilla merges orbs only when values are equal, so a processed orb can never absorb an unprocessed orb (or the reverse). That removes the merge-multiplier problem completely.
 
-Include all relevant variants in the target version.
+| Vanilla `Value` | Outcome | Average |
+|---|---|---|
+| 1 | 2 with probability 3/4, 4 with probability 1/4 | 2.5 |
+| 3 | 8 with probability 3/4, 6 with probability 1/4 | 7.5 |
+| 7 | 18 with probability 3/4, 16 with probability 1/4 | 17.5 |
+| 17 | 42 or 43, equal probability | 42.5 |
+| 37 | 92 or 93 | 92.5 |
+| 73 | 182 or 183 | 182.5 |
+| 149 | 372 or 373 | 372.5 |
+| 307 | 767 or 768 | 767.5 |
+| 617 | 1542 or 1543 | 1542.5 |
+| 1237 | 3092 or 3093 | 3092.5 |
+| 2477 | 6192 or 6193 | 6192.5 |
+| any other value `v` (non-vanilla orbs only) | `floor(5v/2)`, plus 1 with probability 1/2 if `5v` is odd | 2.5v |
 
-#### Important distinction
+Randomness: `execute store result score #r casual_mode.tmp run random value 0..3` (or `0..1` for equal-probability rows). Write with `data modify entity @s Value set value <n>s`.
 
-This feature modifies ore drops ONLY.
+**Merging behavior:**
 
-Do not modify:
+- Unprocessed orbs that merged with each other before processing have `Count` > 1. Only `Value` is replaced. `Count` is left alone, so the total is multiplied.
+- Processed orbs merge only with processed orbs of equal value. Totals are preserved.
 
-- Ore generation frequency
-- Ore vein size
-- Ore distribution
-- Ore placement
-- World-generation configurations
+**Out of scope:** `/xp` and any source that doesn't spawn an orb.
 
-The earlier proposed 1.25x ore generation increase has been explicitly removed from scope.
-
-#### Fortune behavior
-
-The 2.5x multiplier must naturally increase both normal and Fortune-enchanted yields.
-
-Do not implement a separate Fortune multiplier or modify Fortune enchantment strength.
-
-The desired conceptual order is:
-
-    Vanilla base ore quantity
-        × 2.5
-        → Fortune calculation
-        → Final drop quantity
-
-Use appropriate probabilistic rounding to handle fractional quantities.
-
-The average output must be 2.5x the corresponding vanilla output at each Fortune level.
-
-#### Silk Touch
-
-Silk Touch behavior must remain unchanged.
-
-Mining an ore block with Silk Touch should still yield one ore block, not multiple copies.
-
-Preserve normal ore XP behavior. XP is modified separately by the centralized XP multiplier.
+**Deviation from the original draft:** the old example ("1 XP yields 2 or 3 with equal probability") is replaced by the table above. The long-term average is the same, 2.5x.
 
 ---
 
-### 2.5 Mob Item Drops: 2x
+### 3.4 Ore drops 3x
 
-**Requirement: All vanilla mob item drops must yield twice their normal quantity.**
+**Requirement:** mining a vanilla ore block gives 3x the base item count. Fortune is then applied by vanilla on top.
 
-Apply this to all vanilla mob loot tables, including hostile, passive, neutral, and boss mobs where applicable.
+**Tables to override.** The list is exhaustive. Each is overridden at `data/minecraft/loot_table/blocks/<name>.json`:
 
-Examples include:
+`coal_ore`, `deepslate_coal_ore`, `iron_ore`, `deepslate_iron_ore`, `copper_ore`, `deepslate_copper_ore`, `gold_ore`, `deepslate_gold_ore`, `redstone_ore`, `deepslate_redstone_ore`, `lapis_ore`, `deepslate_lapis_ore`, `diamond_ore`, `deepslate_diamond_ore`, `emerald_ore`, `deepslate_emerald_ore`, `nether_gold_ore`, `nether_quartz_ore`, `ancient_debris`.
 
-- Rotten flesh
-- Bones
-- String
-- Gunpowder
-- Ender pearls
-- Leather
-- Meat
-- Feathers
-- Wool
-- Arrows
-- Mob-specific drops
-- Rare mob drops
-- Other vanilla mob loot
+No other block is changed, including gilded blackstone, raw-ore blocks and any block added after 26.3.
 
-#### Implementation requirements
+**Transformation rule (applied by `tools/generate.py` to the vanilla table):**
 
-1. Double item quantities produced by vanilla mob loot tables.
-2. Preserve existing drop probabilities.
-3. Preserve loot conditions.
-4. Preserve looting enchantment behavior.
-5. Preserve special drop mechanics.
-6. Do not change XP drops through this system.
+In the non-Silk-Touch drop entry only:
 
-The XP multiplier remains independently responsible for experience.
+1. If the entry has a `minecraft:set_count` function (not `add`):
+   - `constant n` becomes `constant 3n`.
+   - `uniform {min, max}` becomes `uniform {3×min, 3×max}`.
+   - `binomial` becomes `binomial` with `n` tripled.
+2. If it has no `set_count`, insert `minecraft:set_count` with constant `3` as the **first** function in the entry.
+3. Do not change `minecraft:apply_bonus`, `minecraft:explosion_decay`, conditions or any other function.
 
-Do not indiscriminately double all item drops in the game. Only mob loot is in scope.
+The Silk Touch entry is not changed.
 
----
+**Ancient debris exception.** The vanilla table has no Silk Touch branch. Generate it as `alternatives`: first a Silk Touch entry (item `ancient_debris`, count 1, with `explosion_decay`), then the vanilla entry transformed by the rule above. Silk Touch therefore gives 1 block and a normal break gives 3.
 
-### 2.6 Smelting Speed: 1.5x
+**Expected result (sanity check only; generator output governs):**
 
-**Requirement: Smelting and cooking operations should complete 1.5x faster.**
+| Ore | Vanilla base | New base |
+|---|---|---|
+| Coal, diamond, emerald, nether quartz, iron (raw), gold (raw), ancient debris | 1 | 3 |
+| Copper | 2–5 | 6–15 |
+| Lapis | 4–9 | 12–27 |
+| Redstone | 4–5 | 12–15 |
+| Nether gold | 2–6 | 6–18 |
 
-The following devices should be covered:
+**Fortune behavior:**
 
-- Furnace
-- Blast Furnace
-- Smoker
+- Ores using vanilla `ore_drops` (multiplicative) average exactly 3x vanilla at every Fortune level.
+- Ores using an additive bonus (`uniform_bonus_count`, e.g. redstone) get 3x at Fortune 0. The Fortune bonus stays vanilla, so the ratio at higher Fortune is below 3x. This is accepted.
+- Fortune is not modified.
 
-Apply the change to all applicable vanilla recipes processed by these devices.
-
-#### Cooking duration
-
-New cooking duration:
-
-    Vanilla cooking duration / 1.5
-
-This corresponds to approximately 66.67% of the original cooking time.
-
-#### Fuel duration
-
-Fuel burn duration must also be reduced proportionally:
-
-    New fuel duration = Vanilla fuel duration / 1.5
-
-This is intentional.
-
-The objective is to increase processing speed without increasing the number of items smelted per unit of fuel.
-
-For example:
-
-- A piece of coal normally smelts 8 items.
-- After the change, it must still smelt 8 items.
-- Those 8 items should finish processing 1.5x faster.
-
-Apply the fuel adjustment consistently to applicable vanilla fuel sources.
-
-Preserve container remainder behavior, such as buckets.
-
-Do not independently increase fuel efficiency.
-
-Campfire cooking is outside the required scope unless the implementation agent determines it can be included without introducing unrelated behavior changes.
+**XP:** unchanged by this feature. Ore XP is multiplied only by section 3.3.
 
 ---
 
-### 2.7 End City Frequency: 3x
+### 3.5 Mob item drops 2x
 
-**Requirement: End Cities should become approximately 3x more common.**
+**Requirement:** every item drop produced by a vanilla `entities/` loot table has double the quantity, including boss mobs. Drop probabilities are unchanged.
 
-This is the ONLY structure or world-generation frequency modification.
+**Tables:** every file under `data/minecraft/loot_table/entities/**` (including subdirectories such as `entities/sheep/`), generated from the 26.3 vanilla data. Empty tables stay empty.
 
-All other structures, biomes, and world-generation features must retain vanilla generation settings.
+**Out of scope (unchanged):**
 
-#### Implementation requirements
+- `gameplay/` loot (fishing, sniffer, armadillo, cat gifts, hero of the village, and so on).
+- Shearing loot.
+- Equipment a mob wears or holds.
+- Drops that vanilla code produces without a loot table. If the Wither's nether star or any other boss drop is hard-coded, it stays at vanilla quantity and is listed in `docs/LIMITATIONS.md`.
 
-1. Modify End City placement to achieve approximately 3x the vanilla frequency.
-2. Preserve biome restrictions.
-3. Preserve the normal structure-generation process.
-4. Preserve End City internal layouts and loot.
-5. Preserve the normal relationship between End Cities and End Ships.
+**Transformation rule (applied by `tools/generate.py`):**
 
-End Ships are generated as part of End City generation. Do not independently modify their placement or generation probability.
+For every entry that produces items (`item`, `tag`), including entries nested inside `alternatives`, `group` and `sequence`:
 
-End Ships should therefore appear more frequently as a natural consequence of generating more End Cities.
+1. Find the **last** `minecraft:set_count` (non-`add`) in execution order. Execution order is entry functions, then pool functions, then table functions.
+   - If found, scale it: `constant n` → `2n`, `uniform {min,max}` → `{2min, 2max}`, `binomial` → `n` doubled.
+   - If not found, insert `minecraft:set_count` constant `2` as the first function of the entry.
+2. Scale every `minecraft:enchanted_count_increase` (looting) the same way. Its count provider is doubled, and so is its `limit` if present.
+3. Leave all other functions, all conditions, `weight`, `quality` and `rolls` unchanged.
+4. Entries of type `loot_table` that point to another table under `entities/` are not changed, because the target is transformed itself.
+5. If an entry points to a table **outside** `entities/`, leave the entry alone, double that pool's `rolls` instead, and record it in `docs/LIMITATIONS.md`.
 
-#### Measurement
+**Guarantees:** drop chance (including looting chance conditions) is unchanged. Rare drops still happen at the vanilla rate, with doubled quantity when they do. Looting scales with the doubled amount. XP is not affected.
 
-The 3x target refers to expected End City frequency over sufficiently large samples of newly generated End terrain.
-
-Do not assume a particular spacing change automatically produces precisely 3x the frequency.
-
-Test actual generation statistically.
+**Audit:** `tools/generate.py` writes `build/mob_loot_audit.txt` listing every table, every entry it changed, the old and new function values, and any rule 5 case.
 
 ---
 
-## 3. Explicit Non-Goals
+### 3.6 Smelting speed 1.5x with matching fuel
 
-The following changes are NOT part of this project.
+**Requirement:** furnaces, blast furnaces and smokers cook 1.5x faster. Fuel burns 1.5x faster too. Items smelted per piece of fuel are unchanged (coal still smelts 8).
 
-Do not implement them unless the project owner explicitly approves a scope change.
+**Mechanism (final):** on every fuel stack in a player inventory, set the `minecraft:cooking_fuel` component to:
+
+```
+{ "burn_time": ceil(vanilla_burn_time / 1.5), "speed_multiplier": 1.5 }
+```
+
+Recipes are **not** modified. Recipe `cookingtime` stays vanilla. The 1.5x speed comes only from `speed_multiplier`.
+
+**Fuel list.** `tools/generate.py` builds the list of all vanilla furnace fuels and their vanilla burn times from the 26.3 data generator reports. Output:
+
+- Item tag `casual_mode:cooking_fuels`.
+- One item modifier per fuel item, `casual_mode:fuel/<item>`, a single `set_components` with the values above.
+- Example: coal 1600 → 1067. Lava bucket 20000 → 13334.
+
+If the reports don't include vanilla fuel values, take them from the 26.3 furnace fuel table on the Minecraft Wiki and confirm each with an in-game furnace.
+
+**Fuel pass in `on_inventory_changed`.**
+
+1. Gate: `execute if items entity @s container.* #casual_mode:cooking_fuels` plus the same check for hotbar, armor and offhand. If all are false, stop.
+2. For each slot in the section 3.1 slot list, and for each fuel item `F`:
+   `execute if items entity @s <slot> <F>[!minecraft:cooking_fuel~{speed_multiplier:1.5}] run item modify entity @s <slot> casual_mode:fuel/<F>`
+   This is generated in per-slot functions. The guard makes each stack modified exactly once.
+
+**Properties and limits (accepted):**
+
+- Fuel is changed when it is in a player inventory. Fuel that stays in chests, or that hoppers feed from unmodified chests into a furnace, burns with vanilla values and vanilla speed.
+- Modified fuel doesn't stack with unmodified fuel of the same type.
+- Container remainders (lava bucket → bucket) must still work. This is an acceptance test.
+- Campfires are not changed. Brewing fuel is not changed.
+
+---
+
+### 3.7 End City frequency 3x
+
+**Requirement:** End Cities are about 3x as common in newly generated End terrain.
+
+**Mechanism (final):** override `data/minecraft/worldgen/structure_set/end_cities.json`, generated by copying the vanilla 26.3 file and changing only these placement fields:
+
+| Field | Value |
+|---|---|
+| `spacing` | 11 |
+| `separation` | 10 |
+| `frequency` | 0.9 |
+| `frequency_reduction_method` | `legacy_type_2` |
+
+Everything else is copied unchanged: `salt`, `spread_type`, `structures` (and weights), `type`. Expected effect: (vanilla spacing² / 121) × 0.9. If vanilla spacing is 20, that is about 2.98x.
+
+**Why `legacy_type_2`:** the `default` method has a known bug (MC-307874) that removes lines of attempts when `frequency` < 1.
+
+**Measurement protocol (acceptance):**
+
+1. Use 10 fixed seeds. For each seed generate two worlds, one without the datapack and one with it.
+2. In each world force-load the End terrain in a ring from radius 1500 to radius 6000 blocks around the origin, using `/forceload` in batches.
+3. Stop the server. Read the End dimension's `region/*.mca` files with `tests/count_end_cities.py` and count chunks whose `structures.starts` contains `minecraft:end_city`. Use the region path for the 26.3 world layout.
+4. Pass if the summed ratio (datapack ÷ vanilla) is between **2.5 and 3.5**.
+5. If it fails, adjust `frequency` once by `0.9 × 3.0 / measured_ratio`, rounded to 2 decimals, update this document, and re-run once. If it still fails, report to the owner.
+
+**Not modified:** End Ship placement (it follows from End City generation), biome restrictions, internal layouts and loot.
+
+---
+
+## 4. Explicit Non-Goals
+
+Do not implement these unless the project owner approves a scope change.
 
 ### World generation
-- No increased ore generation.
-- No increased ore vein sizes.
-- No changes to biome frequency.
-- No changes to terrain generation.
-- No changes to cave generation.
-- No changes to structure frequency other than End Cities.
+- No ore generation, vein-size, biome, terrain or cave changes.
+- No structure frequency changes other than End Cities.
 
 ### Resource gathering
-- No increased drops from ordinary building blocks.
-- No increased wood drops.
-- No increased stone drops.
-- No increased dirt drops.
-- No increased sand or gravel drops.
-- No increased clay drops.
-- No general block-drop multiplier.
-
-An ordinary block must never produce multiple copies of itself or its normal drop merely because of this datapack.
-
-Ore drops are the explicit exception.
+- No increased drops from ordinary blocks (wood, stone, dirt, sand, gravel, clay and so on).
+- No general block-drop multiplier. Ores (section 3.4) are the only exception.
 
 ### Gameplay
-- No changes to global random tick speed.
-- No changes to difficulty.
-- No changes to hostile mob spawning.
-- No changes to combat balance.
-- No changes to recipes.
-- No changes to crafting requirements.
-- No separate Fortune enchantment buff.
-- No minecart modifications.
-- No changes to transportation mechanics.
-- No changes to villager behavior.
-- No additional gameplay systems or custom items.
-
-Minecart experimental features will be enabled separately by the player.
+- No changes to difficulty, hostile mob spawning or combat balance.
+- No recipe or crafting-requirement changes. Recipe `cookingtime` is not modified.
+- No separate Fortune buff.
+- No minecart changes. The player enables minecart experimental features separately.
+- No changes to transportation or villager behavior.
+- No custom items or extra gameplay systems.
+- Campfire cooking is out of scope.
+- `gameplay/` loot, shearing loot and mob equipment drops are out of scope.
 
 ---
 
-## 4. Technical Architecture
+## 5. Project Structure
 
-The implementation should be organized into logical, maintainable components.
+```
+casual-mode/
+├── README.md
+├── SPEC.md
+├── .gitignore                    # ignores dist/, build/, *.jar, __pycache__/
+├── src/
+│   └── datapack/                 # exactly what is zipped for release
+│       ├── pack.mcmeta
+│       └── data/
+│           ├── minecraft/
+│           │   ├── tags/function/{load,tick}.json
+│           │   ├── loot_table/
+│           │   │   ├── blocks/<19 ore tables>.json        # generated
+│           │   │   └── entities/**                         # generated
+│           │   └── worldgen/structure_set/end_cities.json  # generated
+│           └── casual_mode/
+│               ├── advancement/inventory_changed.json
+│               ├── function/
+│               │   ├── load.mcfunction
+│               │   ├── tick.mcfunction
+│               │   ├── on_inventory_changed.mcfunction
+│               │   ├── equipment/unbreakable_pass.mcfunction  # generated
+│               │   ├── fuel/                                   # generated
+│               │   └── xp/process.mcfunction
+│               ├── item_modifier/
+│               │   ├── make_unbreakable.json
+│               │   └── fuel/<item>.json                        # generated
+│               └── tags/item/cooking_fuels.json                # generated
+├── tools/
+│   ├── generate.py               # builds all "generated" files from the 26.3 server data
+│   └── build.py                  # zips src/datapack into dist/
+├── tests/
+│   ├── functions/                # in-game test commands (not shipped)
+│   └── count_end_cities.py
+├── docs/
+│   ├── TEST_REPORT.md
+│   └── LIMITATIONS.md
+├── build/                        # scratch output, git-ignored
+└── dist/                         # release zips, git-ignored
+```
 
-Suggested organization:
+Notes:
 
-    datapack/
-    ├── pack.mcmeta
-    └── data/
-        ├── minecraft/
-        │   └── tags/
-        │       └── function/
-        └── builder_survival/
-            ├── function/
-            │   ├── load.mcfunction
-            │   ├── tick.mcfunction
-            │   ├── equipment/
-            │   ├── growth/
-            │   └── experience/
-            ├── item_modifier/
-            ├── loot_table/
-            │   ├── blocks/
-            │   └── entities/
-            └── worldgen/
-                ├── structure_set/
-                └── other_required_registries/
+- Generated files **are committed**, so building the release does not need the Mojang server jar.
+- `pack.mcmeta`:
+  ```json
+  {
+    "pack": {
+      "description": "Casual Mode",
+      "min_format": 121,
+      "max_format": 121
+    }
+  }
+  ```
+  Confirm it loads without a compatibility warning (V1).
+- `#minecraft:load` contains `casual_mode:load`. `#minecraft:tick` contains `casual_mode:tick`.
+- `load.mcfunction`: `gamerule random_tick_speed 9` and `scoreboard objectives add casual_mode.tmp dummy`. It must be safe to run repeatedly.
+- No other per-tick work exists.
 
-This is a suggested logical organization, not a requirement to use these exact directories if the target version uses different registry paths.
+### Tooling
 
-### General implementation rules
+- Python 3.10+, standard library only.
+- `python3 tools/generate.py --server-jar <path to Mojang 26.3 server.jar>`
+  - Runs the vanilla data generator (`java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --server --reports --output build/vanilla`).
+  - Writes all generated files under `src/datapack/`.
+  - Writes `build/mob_loot_audit.txt`.
+  - Output is deterministic: running it twice gives byte-identical files (sorted keys, 2-space indent, trailing newline).
+- `python3 tools/build.py`
+  - Writes `dist/CasualMode-<version>-mc26.3.zip`, where `<version>` comes from the `VERSION` constant at the top of `build.py`.
+  - `pack.mcmeta` is at the zip root. Paths use forward slashes.
+  - Fails if `src/datapack/pack.mcmeta` is missing.
+- The server jar is never committed.
 
-- Use vanilla datapack functionality wherever possible.
-- Avoid external dependencies.
-- Prefer data-driven changes over repetitive command execution.
-- Keep scheduled functions lightweight.
-- Avoid unnecessary per-tick entity or block processing.
-- Preserve vanilla behavior outside the explicitly modified mechanics.
-- Use namespaced identifiers for all custom resources.
-- Avoid overriding unrelated vanilla data.
-- Make the datapack reload-safe.
-- Avoid duplicate event registration or repeated item modification.
-- Document unavoidable technical limitations.
+### Release
 
-### Performance
-
-The datapack should not create noticeable server performance degradation.
-
-In particular:
-
-- Growth processing must be spatially bounded and efficient.
-- Equipment processing must not repeatedly rewrite unchanged items.
-- XP processing must not repeatedly scale the same orb.
-- Loot-table modifications should use data-driven functions where possible.
-
----
-
-## 5. Compatibility and World Requirements
-
-The datapack targets Minecraft Java Edition 26.3.
-
-The implementation agent must verify the actual target version's:
-
-- Datapack format version
-- Registry names
-- Function directory conventions
-- Item component syntax
-- Loot-table function syntax
-- World-generation registry structure
-- Structure placement configuration
-- Recipe cooking-time support
-
-Do not copy outdated examples without verification.
-
-### Existing worlds
-
-Existing worlds do not need to be supported retroactively.
-
-World-generation changes are expected to affect newly generated chunks only.
-
-New worlds are the recommended environment for testing and use.
+- Release file name: `CasualMode-1.0.0-mc26.3.zip`.
+- Built locally into `dist/`.
+- Published as an attachment on a GitHub Release tagged `v1.0.0` at `https://github.com/gnart-gnart/casual-mode/releases`.
+- Version follows semantic versioning. The Minecraft version is part of the file name.
 
 ---
 
 ## 6. Acceptance Tests
 
-The implementation is not complete until the following tests pass.
+Statistical checks use at least 10,000 samples and pass if the measured mean is within ±5% of the stated target, unless stated otherwise. Results go in `docs/TEST_REPORT.md`.
 
 ### Equipment
-
-- [ ] Newly crafted tools do not lose durability.
-- [ ] Existing inventory tools become unbreakable.
-- [ ] Armor does not lose durability.
-- [ ] Elytra does not lose durability.
-- [ ] Bows and crossbows do not lose durability.
-- [ ] Fishing rods and other utility items do not lose durability.
-- [ ] Enchantments and item metadata remain intact.
-- [ ] Items obtained from loot and trading are covered.
-- [ ] No repeated component duplication or corruption occurs.
+- [ ] Newly crafted tools, in every damageable category, get `unbreakable`.
+- [ ] Items already in the inventory, hotbar, armor slots and offhand get `unbreakable` after the next inventory change.
+- [ ] Bow, crossbow, trident, fishing rod, shears, shield, elytra, flint and steel, carrot on a stick, warped fungus on a stick and all armor are covered. Durability stays unchanged after heavy use.
+- [ ] A tool with a custom name, lore, enchantments and attribute modifiers keeps all of them. Only `unbreakable` is added.
+- [ ] Items from loot chests, villager trades, mob drops and fishing are covered when picked up or taken.
+- [ ] An already-unbreakable item is not rewritten (confirm with a `data get` before and after).
+- [ ] Non-damageable items are unchanged.
 
 ### Growth
-
-- [ ] Wheat grows approximately 3x faster.
-- [ ] Carrots, potatoes, and beetroot grow approximately 3x faster.
-- [ ] Nether wart grows approximately 3x faster.
-- [ ] Sugar cane, cactus, bamboo, and kelp are covered.
-- [ ] Saplings and other applicable plants are covered.
-- [ ] Other applicable vanilla growable plants are audited.
-- [ ] Growth conditions are preserved.
-- [ ] No plants exceed their valid growth stages.
-- [ ] Global randomTickSpeed is never modified.
-- [ ] Fire spread and leaf decay retain vanilla behavior.
-- [ ] Performance remains acceptable with multiple players.
+- [ ] `gamerule random_tick_speed` reads 9 after world load and after `/reload`.
+- [ ] Wheat, carrots, potatoes, beetroot, nether wart, sugar cane, cactus, bamboo, kelp and saplings each grow about 3x faster than a control world at speed 3 (average over at least 30 plants per type).
+- [ ] Growth conditions still apply: wheat does not grow in darkness, and crops do not grow past their maximum stage.
+- [ ] No datapack function does growth work per tick.
 
 ### Experience
-
-- [ ] XP from mining is multiplied by 2.5 on average.
-- [ ] XP from mob kills is multiplied by 2.5 on average.
-- [ ] XP from smelting is multiplied by 2.5 on average.
-- [ ] Other vanilla XP orb sources are covered.
-- [ ] No orb is processed more than once.
-- [ ] Orb merging does not produce incorrect multipliers.
-- [ ] Fractional values are handled correctly.
+- [ ] Mining, mob kills, smelting, fishing, breeding and trading each give about 2.5x vanilla XP on average.
+- [ ] Every vanilla tier value produces only the outcomes in the section 3.3 table (check by spawning orbs of each tier).
+- [ ] No processed orb has a value in the tier set.
+- [ ] No orb is processed twice. Its `Value` stays constant for at least 1,000 ticks after processing.
+- [ ] A large mob farm kill (50+ orbs merging) gives the same average multiplier.
+- [ ] `/xp` is unchanged.
 
 ### Ore drops
-
-- [ ] All Overworld ores yield 2.5x drops on average.
-- [ ] Deepslate variants are covered.
-- [ ] Nether Quartz Ore is covered.
-- [ ] Nether Gold Ore is covered.
-- [ ] Ancient Debris is covered.
-- [ ] Fortune naturally benefits from the increased quantities.
-- [ ] No separate Fortune buff is applied.
-- [ ] Silk Touch behavior remains unchanged.
-- [ ] Ore generation remains vanilla.
+- [ ] All 19 listed ore tables are overridden, and the audit shows no other block table changed.
+- [ ] At Fortune 0, each ore's mean drop is 3x vanilla.
+- [ ] At Fortune I–III, ores using `ore_drops` average 3x vanilla. Redstone-type ores keep a vanilla Fortune bonus on top of the tripled base.
+- [ ] Silk Touch gives exactly 1 ore block for all 19, including ancient debris.
+- [ ] Stone, dirt, logs, sand, gravel and other ordinary blocks drop vanilla amounts.
+- [ ] Ore generation is vanilla (no worldgen files for ores in the pack).
 
 ### Mob drops
-
-- [ ] All vanilla mob loot tables are audited.
-- [ ] Common item drops are doubled.
-- [ ] Rare item drops retain their original probabilities.
-- [ ] Looting continues to work.
-- [ ] XP remains independently multiplied by 2.5.
-- [ ] Non-mob block drops remain unchanged.
+- [ ] The audit lists every `entities/` table.
+- [ ] For a sample of at least 10 hostile, 5 passive and 3 boss or rare-drop tables, measured mean item count per kill is 2.0x vanilla, using `/loot spawn ... kill`.
+- [ ] The chance that a rare drop appears is the same as vanilla (within sampling error), with doubled quantity when it drops.
+- [ ] Looting III still increases drops, at a doubled rate.
+- [ ] `gameplay/` and `shearing/` tables are unchanged.
+- [ ] Mob XP is 2.5x, independent of item drops.
 
 ### Smelting
-
-- [ ] Furnace cooking duration is reduced to 2/3 of vanilla.
-- [ ] Blast Furnace cooking duration is reduced to 2/3 of vanilla.
-- [ ] Smoker cooking duration is reduced to 2/3 of vanilla.
-- [ ] Fuel duration is reduced proportionally.
-- [ ] Coal still smelts 8 items.
-- [ ] Other fuels preserve their vanilla items-per-fuel ratios.
-- [ ] Container remainders remain functional.
+- [ ] A furnace cooks a standard recipe in 133 ticks (±2). A blast furnace in 67 ticks (±2). A smoker in 67 ticks (±2).
+- [ ] One piece of coal smelts exactly 8 items. The 9th does not complete.
+- [ ] Charcoal, planks, logs, sticks, blaze rod, coal block and dried kelp block keep the vanilla items-per-fuel ratio (±0 items for whole numbers).
+- [ ] A lava bucket used as fuel leaves an empty bucket.
+- [ ] A fuel stack is modified once. Its component value does not change on later inventory changes.
+- [ ] No recipe files are in the pack.
 
 ### End Cities
-
-- [ ] End City frequency is approximately 3x vanilla.
-- [ ] End Ships naturally occur with generated End Cities.
-- [ ] End City internal generation remains intact.
-- [ ] Other structure frequencies remain vanilla.
-- [ ] Other biome and terrain generation remains vanilla.
+- [ ] The measurement protocol in section 3.7 gives a ratio between 2.5 and 3.5.
+- [ ] End Ships appear with generated End Cities.
+- [ ] End City interiors and loot are intact.
+- [ ] No other structure set is overridden.
 
 ### General
-
-- [ ] Datapack loads without errors.
-- [ ] Datapack reloads without errors.
-- [ ] No global random tick speed modifications exist.
-- [ ] No unintended ordinary block-drop duplication exists.
-- [ ] No unrelated vanilla mechanics are modified.
-- [ ] Performance is acceptable.
+- [ ] The pack loads with no errors or warnings in the log.
+- [ ] `/reload` runs with no errors, and nothing is duplicated.
+- [ ] `/datapack list` shows it enabled.
+- [ ] Servers with 4 simulated players show no tick-time regression above 5% against the same world without the pack.
+- [ ] `git status` is clean after running `tools/generate.py` a second time.
 
 ---
 
-## 7. Implementation Deliverables
+## 7. Verification Items
 
-The implementation agent must produce:
+Confirm these in 26.3 before or during implementation. If a check fails and the mechanism can't be fixed with the stated wording, stop and report to the owner.
 
-1. A complete, installable datapack.
-2. A human-readable README.md.
-3. This technical SPEC.md, updated only if implementation details require clarification or an approved change.
-4. A testing report documenting acceptance-test results.
-5. A list of any incomplete requirements or technical limitations.
-
-The datapack must be ready to place into a Minecraft world's `datapacks` directory.
-
-### Scope Control
-
-Do not add features based on personal preference or assumptions.
-
-If an implementation requirement is technically infeasible, report the specific blocker and propose alternatives for approval.
-
-Do not silently substitute a different mechanic.
-
-The project's success is defined by accurately implementing the requirements in this document, not by adding more features.
+| ID | Check |
+|---|---|
+| V1 | `pack.mcmeta` with `min_format`/`max_format` 121 loads without a warning. |
+| V2 | The gamerule name and value syntax (`random_tick_speed`, or its namespaced form). |
+| V3 | `unbreakable` is set with `{}`. The item predicate `*[minecraft:max_damage,!minecraft:unbreakable]` works in `execute if items`. |
+| V4 | `cooking_fuel` accepts inline numbers. Vanilla fuels expose their default values (data reports or in-game). The predicate `!minecraft:cooking_fuel~{speed_multiplier:1.5}` parses and matches unmodified stacks. `speed_multiplier` speeds up smelting in furnace, blast furnace and smoker, and burn time and remainders behave as in section 3.6. |
+| V5 | The experience orb NBT field `Value` is a short that can be written with `data modify entity`. The tier list is exactly the one in section 3.3 (check `ExperienceOrb` source or generated values). |
+| V6 | `execute store result score ... run random value 0..N` works. |
+| V7 | Vanilla `end_cities.json` placement values (spacing, separation, salt, spread type). Section 3.7 uses them. |
+| V8 | Vanilla ore tables have the structure assumed in section 3.4 (a Silk Touch alternative, then a Fortune branch). Any table that doesn't is listed in `docs/LIMITATIONS.md`. |
 
 ---
 
-## 8. Final Design Summary
+## 8. Deliverables
 
-| Feature | Target |
-|---|---:|
-| All damageable items | Unbreakable |
-| All applicable plant growth | 3x |
-| All XP orb values | 2.5x |
-| All ore block drops | 2.5x |
-| All vanilla mob item drops | 2x |
-| Furnace cooking speed | 1.5x |
-| Blast Furnace cooking speed | 1.5x |
-| Smoker cooking speed | 1.5x |
-| Fuel burn duration | 1/1.5x |
-| End City frequency | 3x |
-| Everything else | Vanilla |
+1. The installable datapack zip `dist/CasualMode-1.0.0-mc26.3.zip`.
+2. `README.md` (user-facing).
+3. This `SPEC.md`, updated only for approved changes.
+4. `docs/TEST_REPORT.md` with the result of every acceptance test in section 6.
+5. `docs/LIMITATIONS.md` listing every incomplete item and accepted limitation.
+6. The generator, build and test tooling in `tools/` and `tests/`.
 
-**The datapack should make building easier, not fundamentally change what Minecraft is.**
+---
+
+## 9. Final Design Summary
+
+| Feature | Target | Mechanism |
+|---|---:|---|
+| Damageable items | Unbreakable | `inventory_changed` advancement + `set_components` |
+| Plant growth | 3x | `random_tick_speed` 9 (global, all random ticks) |
+| XP orbs | 2.5x | Per-orb `Value` rewrite via fixed outcome table |
+| Ore drops | 3x base | Override 19 ore loot tables, then vanilla Fortune |
+| Mob item drops | 2x | Override `entities/` loot tables (bosses included) |
+| Smelting speed | 1.5x | `cooking_fuel` `speed_multiplier` on fuel stacks |
+| Fuel burn time | ÷1.5 | `cooking_fuel` `burn_time` on fuel stacks |
+| End City frequency | ~3x | Override `end_cities` structure set |
+| Everything else | Vanilla | |
